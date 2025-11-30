@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # --- Service 1: Backend API ---
+  backend:  # <--- Perhatikan nama service ini adalah "backend"
+    build: .
+    container_name: mcd_api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8080 --workers 2
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    environment:
+      - MODEL_DIR=app/models
+
+  # --- Service 2: Frontend Streamlit ---
+  frontend:
+    build: .
+    container_name: mcd_web
+    command: streamlit run app_streamlit.py --server.port 8501 --server.address 0.0.0.0
+    ports:
+      - "8501:8501"
+    volumes:
+      - .:/app
+    environment:
+      # INI KUNCINYA: Kita ganti variable API_URL biar tidak pakai localhost
+      - API_URL=http://backend:8080
+    depends_on:
+      - backend
